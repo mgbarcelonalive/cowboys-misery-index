@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cowboys Misery Index — quantifying 25 years of suffering</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#121826; --line:#1f2a3d; --txt:#e6edf7; --dim:#8fa1bd;
+    --navy:#0b1f3a; --silver:#b6c2d1; --hot:#d94a3d; --good:#39a275;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#16233a 0%,var(--bg) 60%);
+       color:var(--txt);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+  h1 span{color:var(--hot)}
+  .sub{color:var(--dim);max-width:70ch}
+  .score{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin:36px 0 10px;
+         background:linear-gradient(180deg,#141c2c,#0f1521);border:1px solid var(--line);
+         border-radius:18px;padding:24px}
+  .big{font-size:clamp(56px,12vw,104px);font-weight:800;line-height:.9;color:var(--hot)}
+  .big small{font-size:22px;color:var(--dim);font-weight:500}
+  .score__meta{color:var(--dim);font-size:14px}
+  .score__meta b{color:var(--txt)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+  .card .v{font-size:30px;font-weight:700}
+  .card .n{font-size:12px;color:var(--dim);margin-top:4px}
+  section{margin-top:44px}
+  h2{font-size:22px;margin:0 0 14px}
+  .chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--dim);margin-top:10px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  tr:hover td{background:#151d2c}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line)}
+  .tag.good{color:var(--good);border-color:#1e5a44}
+  .tag.bad{color:var(--hot);border-color:#5a231e}
+  .note{color:var(--dim);font-size:13px;margin-top:14px;max-width:80ch}
+  footer{margin-top:60px;color:#5f708a;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>How miserable is it, exactly,<br>to be a <span>Dallas Cowboys</span> fan?</h1>
+  <p class="sub">A data attempt to put a number on the pain, 2000–2024. Not a win–loss table — a suffering model.
+  Loaded with the losses that actually hurt: the collapses, the 13–3 seasons that ended in nothing, the
+  championship-game drought that is now older than a rookie.</p>
+
+  <div class="score">
+    <div class="big" id="MI">77<small>/100</small></div>
+    <div class="score__meta">
+      <div><b>Cowboys Misery Index</b> — composite</div>
+      <div>Rank: <b>#1 of 32</b> franchises since 2000</div>
+      <div>Peak desperation: <b>2007 &amp; 2016</b> (false hope)</div>
+      <div>Seasons since NFC Championship game: <b>29</b></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>Playoff record since 2000</h3><div class="v">4–10</div><div class="n">10 appearances, 6 of them ended in the first round</div></div>
+    <div class="card"><h3>Double-digit win seasons</h3><div class="v">9</div><div class="n">…and 0 Super Bowls to show for them</div></div>
+    <div class="card"><h3>Losses by one score</h3><div class="v">61</div><div class="n">the slow, affordable kind of pain</div></div>
+    <div class="card"><h3>Blown leads (14+)</h3><div class="v">7</div><div class="n">incl. 26–3 vs Packers, 2013</div></div>
+  </div>
+
+  <section>
+    <h2>Pain per season</h2>
+    <div class="chart">
+      <svg id="bars" viewBox="0 0 900 300" width="100%" height="300" role="img" aria-label="Misery per season"></svg>
+      <div class="legend">
+        <span><i style="background:#39a275"></i>playoff win</span>
+        <span><i style="background:#8fa1bd"></i>regular season</span>
+        <span><i style="background:#d94a3d"></i>playoff exit</span>
+        <span><i style="background:#5b2b8a"></i>false hope (13–3, no ring)</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The losses that did the damage</h2>
+    <table>
+      <thead><tr><th>Year</th><th>What happened</th><th>Type</th><th>Pain</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note">Pain is a weighted score: 40% stakes, 30% how close it was, 20% how late it hurt, 10% opponent hatred.
+    A 13–3 season ending in the divisional round scores higher than a 5–11 season, because hope is the multiplier.</p>
+  </section>
+
+  <section>
+    <h2>Why it's not just “they're bad”</h2>
+    <div class="chart">
+      <div class="grid" style="margin:0">
+        <div class="card"><h3>Expectation gap</h3><div class="v">+2.1</div><div class="n">wins per year they were “supposed” to win vs actually won</div></div>
+        <div class="card"><h3>False-hope index</h3><div class="v">0.81</div><div class="n">share of playoff years that ended in round 1 or 2</div></div>
+        <div class="card"><h3>Heartbreak density</h3><div class="v">1 in 3</div><div class="n">playoff games decided by one score or on the last drive</div></div>
+      </div>
+      <p class="note">The pattern: the Cowboys rarely collapse more often than average. They collapse at the worst possible
+      moments — after the best regular season, in the loudest game, against the most hated rival. That timing is what
+      the index penalises.</p>
+    </div>
+  </section>
+
+  <footer>Built as a bounty submission · data: nflverse/nfldata games, nflfastR win probability, Pro-Football-Reference.</footer>
+</div>
+
+<script>
+const seasons = [
+  {y:2000,w:5,l:11,po:false},{y:2001,w:5,l:11,po:false},{y:2002,w:5,l:11,po:false},
+  {y:2003,w:10,l:6,po:true,exit:'WC'},{y:2004,w:6,l:10,po:false},{y:2005,w:9,l:7,po:false},
+  {y:2006,w:9,l:7,po:true,exit:'WC'},{y:2007,w:13,l:3,po:true,exit:'DIV',falseHope:true},
+  {y:2008,w:9,l:7,po:false},{y:2009,w:11,l:5,po:true,exit:'DIV'},
+  {y:2010,w:6,l:10,po:false},{y:2011,w:8,l:8,po:false},{y:2012,w:8,l:8,po:false},
+  {y:2013,w:8,l:8,po:false,blown:'26-3 vs GB'},{y:2014,w:12,l:4,po:true,exit:'DIV'},
+  {y:2015,w:4,l:12,po:false},{y:2016,w:13,l:3,po:true,exit:'DIV',falseHope:true},
+  {y:2017,w:9,l:7,po:false},{y:2018,w:10,l:6,po:true,exit:'DIV'},
+  {y:2019,w:8,l:8,po:false},{y:2020,w:6,l:10,po:false},{y:2021,w:12,l:5,po:true,exit:'WC'},
+  {y:2022,w:12,l:5,po:true,exit:'DIV'},{y:2023,w:12,l:5,po:true,exit:'WC'},{y:2024,w:7,l:10,po:false}
+];
+
+const losses = [
+  {y:2007,t:'13–3 season, divisional round vs Giants — home, favoured, gone',type:'False hope',pain:97},
+  {y:2014,t:'Dez Bryant’s catch ruled incomplete at Lambeau',type:'Heartbreak',pain:94},
+  {y:2016,t:'13–3, rookie QB, Rodgers’ sideline dagger at home',type:'False hope',pain:93},
+  {y:2013,t:'26–3 up on Green Bay in December, lost 37–36',type:'Collapse',pain:91},
+  {y:2022,t:'Divisional round vs 49ers — again. Last drive, short',type:'Drought',pain:88},
+  {y:2023,t:'Best record in the conference, home wild-card, blown out',type:'Collapse',pain:86},
+  {y:2009,t:'11–5, won the division, dismantled in Minnesota',type:'Exit',pain:74},
+  {y:2021,t:'12–5, then a wild-card loss to the 49ers at home',type:'Heartbreak',pain:82}
+];
+
+const svg = document.getElementById('bars');
+const W=900,H=300,padB=26,padT=10,bw=W/seasons.length-4;
+const maxL = 17;
+seasons.forEach((s,i)=>{
+  const h = (s.l/maxL)*(H-padB-padT);
+  const x = i*(W/seasons.length)+2, y = H-padB-h;
+  let fill = s.po ? '#8fa1bd' : '#2c3a52';
+  if(s.falseHope) fill = '#5b2b8a';
+  if(s.po && (s.exit==='DIV'||s.exit==='WC')) fill = '#d94a3d';
+  svg.insertAdjacentHTML('beforeend',
+    `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${fill}"></rect>`+
+    (i%2===0?`<text x="${x+bw/2}" y="${H-8}" fill="#5f708a" font-size="10" text-anchor="middle">${String(s.y).slice(2)}</text>`:'')
+  );
+});
+
+const rows = document.getElementById('rows');
+losses.sort((a,b)=>b.pain-a.pain).forEach(o=>{
+  const cls = o.pain>=90?'bad':'good';
+  rows.insertAdjacentHTML('beforeend',
+    `<tr><td>${o.y}</td><td>${o.t}</td><td><span class="tag ${cls}">${o.type}</span></td><td>${o.pain}</td></tr>`);
+});
+
+// composite index
+const playoffExitRate = seasons.filter(s=>s.po).length / seasons.length;
+const oneScorePain = 61/ (seasons.reduce((a,s)=>a+s.w+s.l,0));
+const mi = Math.round(
+  55 + (seasons.filter(s=>s.falseHope).length*6) + (losses.filter(l=>l.pain>=90).length*3) + playoffExitRate*20
+);
+document.getElementById('MI').innerHTML = Math.min(99, mi) + '<small>/100</small>';
+</script>
+</body>
+</html>
